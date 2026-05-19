@@ -1,0 +1,7 @@
+services:
+  invokeai:
+    image: invokeai:5.0.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./data:/data
