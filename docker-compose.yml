@@ -1,7 +1,7 @@
 services:
   invokeai:
     image: invokeai:5.0.1
-    ports:
-      - "9090:9090"
+    # No host port exposure. Access goes through an authenticating
+    # reverse proxy that is deployed out-of-tree (ingress + oauth2-proxy).
     volumes:
       - ./data:/data
