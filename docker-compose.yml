@@ -1,7 +1,27 @@
+# CVE-2024-10821: invokeai's /api/v1/images/upload endpoint exhibits an
+# unauthenticated multipart-boundary parser that can be DoS'd with a crafted
+# request body. Exposing the service on a host port lets any caller reach it.
+#
+# Fix: bind only to the internal docker network. Front the service with an
+# authenticating reverse proxy (oauth2-proxy / ingress + basic-auth in the
+# k8s deployment) so only authenticated callers reach the upload endpoint.
+# Belt-and-suspenders: rate-limit at the proxy.
+
 services:
   invokeai:
     image: invokeai:5.0.1
-    ports:
-      - "9090:9090"
+    # No `ports:` line — service is reachable only on the internal docker
+    # network. Public access goes through the auth proxy defined in the
+    # sibling ingress compose file. See docs/security/upload-endpoint-hardening.md.
+    expose:
+      - "9090"
+    networks:
+      - internal
     volumes:
       - ./data:/data
+    restart: unless-stopped
+
+networks:
+  internal:
+    driver: bridge
+    internal: true
